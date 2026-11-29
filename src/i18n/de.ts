@@ -53,6 +53,7 @@ export const de: Record<MessageKey, string> = {
   'home.allArticles': 'alle Artikel →',
   'home.latestFeed': 'neu im Feed',
   'home.openFeed': 'Feed öffnen →',
+  'home.ctaTitle': 'Lass uns etwas bauen.',
   'home.nowPlaying': 'läuft gerade / aktuelle Stimmung',
 
   'status.idea': '○ Idee',

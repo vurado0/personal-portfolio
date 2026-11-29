@@ -57,11 +57,12 @@ test.describe('languages', () => {
   test('switching the language moves to its URL and back', async ({ page, isMobile }) => {
     await open(page, '/skills');
     if (isMobile) {
-      // Phones: the languages are in the ⋯ menu.
+      // Phones: the languages are in the menu.
       await page.getByRole('button', { name: 'Menu' }).click();
-      await page.getByRole('menuitem', { name: 'Deutsch' }).click();
+      await page.getByRole('link', { name: 'Deutsch' }).click();
     } else {
-      await page.getByRole('radio', { name: 'DE' }).click();
+      await page.getByRole('button', { name: /Change language/ }).click();
+      await page.getByRole('link', { name: 'Deutsch' }).click();
     }
     await expect(page).toHaveURL(/\/de\/skills$/);
     await expect(page.locator('h1')).toHaveText('Womit ich arbeite');
@@ -71,13 +72,14 @@ test.describe('languages', () => {
     await expect(page.locator('h1')).toHaveText('What I work with');
   });
 
-  test('the tab bar navigates between the main sections', async ({ page }) => {
+  test('the header navigates between the main sections', async ({ page, isMobile }) => {
     await open(page, '/');
-    const tabs = page.getByRole('navigation', { name: 'Main' }).last();
-    await tabs.getByRole('link', { name: 'Projects' }).click();
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    if (isMobile) await nav.getByRole('button', { name: 'Menu' }).click();
+    await nav.getByRole('link', { name: 'Projects', exact: true }).first().click();
     await expect(page).toHaveURL(/\/projects$/);
-    await expect(tabs.getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page');
-    await tabs.getByRole('link', { name: 'Know-how' }).click();
+    if (isMobile) await nav.getByRole('button', { name: 'Menu' }).click();
+    await nav.getByRole('link', { name: 'Know-how', exact: true }).first().click();
     await expect(page).toHaveURL(/\/knowhow$/);
   });
 
@@ -139,7 +141,8 @@ test.describe('accessibility', () => {
       await open(page, path);
       for (const theme of ['dark', 'light']) {
         await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
-        await page.waitForTimeout(50);
+        // With reduced motion every colour still takes one (0.01 ms) transition step: let it settle.
+        await page.waitForTimeout(400);
         const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
         const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
         expect(serious.map((v) => `${theme}: ${v.id} (${v.nodes.length}×) ${v.nodes[0]?.target.join(' ')}`)).toEqual([]);

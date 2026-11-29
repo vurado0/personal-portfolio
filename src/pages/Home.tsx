@@ -1,10 +1,11 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import backgrounds from '../generated/backgrounds.json';
 import { ArticleRow, KnowhowRow, ProjectCard } from '../components/Cards';
 import { MusicCard } from '../components/feed/MusicCard';
 import { PostTile } from '../components/feed/PostCard';
 import { isEnabled } from '../config/site';
-import { useContent } from '../lib/content';
+import { useContent, usePageText } from '../lib/content';
 import { AddButton, EditButton, useEdit } from '../lib/edit';
 import { SortableList } from '../components/Sortable';
 import { usePublishedPosts } from '../lib/feed';
@@ -24,7 +25,7 @@ function LatestFeed() {
   return (
     <section className="container-page mt-20" aria-labelledby="feed-title">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 id="feed-title" className="section-title capsule">
+        <h2 id="feed-title" className="section-title">
           {t('home.latestFeed')}
         </h2>
         <div className="flex items-center gap-3">
@@ -54,10 +55,50 @@ function LatestFeed() {
   );
 }
 
+/** "01   PROJECTS" eyebrow, display headline and intro, as on mos.caldis.me. */
+function SectionHead({ n, label, title, intro, action }: { n: string; label: string; title: string; intro?: string; action?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="max-w-2xl">
+        <p className="section-title">
+          {n}
+          <span className="ml-6">{label}</span>
+        </p>
+        <h2 className="mt-4 text-4xl leading-[1.05] text-fg sm:text-5xl">{title}</h2>
+        {intro ? <p className="mt-4 max-w-xl whitespace-pre-line text-muted">{intro}</p> : null}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+/** Hairline across the page with a small mono label in the middle. */
+function Divider({ label }: { label?: string }) {
+  return (
+    <div aria-hidden="true" className="container-page relative my-14 flex items-center justify-center sm:my-20">
+      <div className="hairline absolute inset-x-4 sm:inset-x-6" />
+      {label ? <span className="relative bg-bg px-4 font-mono text-[11px] uppercase tracking-[0.3em] text-muted">{label}</span> : null}
+    </div>
+  );
+}
+
+/** Hand-drawn stroke under the name. */
+function Underline() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 300 18" fill="none" className="mt-1 h-[18px] w-[min(300px,70%)] text-accent">
+      <path d="M3 11c38-6 77-8 116-6 39 2 70 4 104 3 28-1 50-4 74-6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export default function Home() {
   const { content } = useContent();
   const site = content.profile;
   const t = useT();
+  const nav = new Map(content.navigation.map((n) => [n.id, n.label]));
+  const projectsText = usePageText('projects', { label: 'projects', title: 'Things I built' });
+  const knowhowText = usePageText('knowhow', { label: 'know-how', title: 'Knowledge base' });
+  const blogText = usePageText('blog', { title: 'Blog' });
   const featured = content.projects.filter((p) => p.featured).slice(0, 6);
   // Edit mode: the featured cards can be dragged into the order they should have here.
   const edit = useEdit();
@@ -67,31 +108,23 @@ export default function Home() {
   return (
     <>
       <Seo path="/" image={site.photo || espresso.src} />
-      <section className="container-page pt-6">
-        <div className="material-thin grid items-center gap-8 rounded-[36px] p-6 sm:p-10 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:gap-12">
+      <section className="container-page flex min-h-[calc(100svh-104px)] flex-col justify-center py-12">
+        <div className="grid items-center gap-12 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <div>
             <div className="flex items-center justify-between gap-3">
-              <p className="font-mono text-sm text-muted">
+              <p className="font-mono text-[13px] text-muted">
                 <span className="text-accent">$</span> whoami
               </p>
               <EditButton target={{ kind: 'profile' }} label="edit profile" />
             </div>
-            <h1 className="mt-3 text-5xl font-bold leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-7xl">
+            <h1 className="mt-5 text-[56px] leading-[1.02] text-fg sm:text-[80px] lg:text-[96px]">
               {site.name}
               <span className="text-accent">.</span>
             </h1>
-            <p className="mt-3 text-lg text-muted">{site.role}</p>
-            <p className="mt-5 max-w-lg text-xl font-bold tracking-tight">{site.tagline}</p>
-            {site.highlights?.length ? (
-              <ul aria-label={t('home.highlights')} className="mt-6 flex max-w-xl flex-wrap gap-2">
-                {site.highlights.map((h, i) => (
-                  <li key={i} className="chip px-3 py-1">
-                    {h.replace('{projects}', String(content.projects.length))}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            <div className="mt-8 flex flex-wrap gap-3">
+            <Underline />
+            <p className="mt-4 font-mono text-sm text-muted">{site.role}</p>
+            <p className="mt-6 max-w-xl text-lg leading-7 text-fg/80">{site.tagline}</p>
+            <div className="mt-9 flex flex-wrap gap-3">
               <Link to="/projects" className="btn-primary">
                 {t('home.viewProjects')}
               </Link>
@@ -104,9 +137,26 @@ export default function Home() {
                 </Link>
               )}
             </div>
+            {site.highlights?.length ? (
+              <ul aria-label={t('home.highlights')} className="mt-5 flex flex-wrap gap-x-2 gap-y-1 font-mono text-[11px] text-muted">
+                {site.highlights.map((h, i) => (
+                  <li key={i} className="flex items-center gap-x-2">
+                    {i > 0 ? (
+                      <span aria-hidden="true" className="text-accent">
+                        ·
+                      </span>
+                    ) : null}
+                    {h.replace('{projects}', String(content.projects.length))}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <p aria-hidden="true" className="mt-14 font-mono text-[11px] tracking-[0.3em] text-muted">
+              SCROLL ↓
+            </p>
           </div>
 
-          <div className="mx-auto w-full max-w-xs md:mx-0 md:ml-auto md:max-w-md">
+          <div className="mx-auto w-full max-w-xs md:mx-0 md:ml-auto md:max-w-sm">
             {site.photo ? (
               <img
                 src={site.photo}
@@ -114,7 +164,7 @@ export default function Home() {
                 height={886}
                 alt={t('home.portraitAlt', { name: site.name })}
                 fetchPriority="high"
-                className="aspect-square w-full rounded-[28px] object-cover shadow-2xl"
+                className="aspect-square w-full rounded-[24px] border border-fg/10 object-cover shadow-[0_32px_120px_-24px_rgb(0_0_0/0.8)]"
               />
             ) : (
               <img
@@ -123,7 +173,7 @@ export default function Home() {
                 height={espresso.height}
                 alt=""
                 fetchPriority="high"
-                className="aspect-[4/5] w-full rounded-[28px] object-cover shadow-2xl"
+                className="aspect-[4/5] w-full rounded-[24px] border border-fg/10 object-cover"
                 style={{ backgroundImage: `url(${espresso.placeholder})`, backgroundSize: 'cover' }}
               />
             )}
@@ -132,40 +182,51 @@ export default function Home() {
       </section>
 
       {featured.length > 0 && (
-        <section className="container-page mt-16" aria-labelledby="featured-title">
-          <div className="flex items-center justify-between gap-3">
-            <h2 id="featured-title" className="section-title capsule">
-              {t('home.featured')}
-            </h2>
-            <Link to="/projects" className="capsule font-mono text-xs">
-              {t('home.allProjects')}
-            </Link>
-          </div>
-          <SortableList
-            className="stagger mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
-            ids={featuredIds}
-            onReorder={(next) => edit?.reorderProjects?.(featuredIds, next)}
-            label={(id) => bySlug.get(id)!.title}
-            renderItem={(id) => <ProjectCard key={id} project={bySlug.get(id)!} among={featuredIds} />}
-          />
-        </section>
+        <>
+          <Divider label={nav.get('projects') ?? 'Projects'} />
+          <section className="container-page" aria-label={t('home.featured')}>
+            <SectionHead
+              n="01"
+              label={t('home.featured')}
+              title={projectsText.title}
+              intro={projectsText.intro}
+              action={
+                <Link to="/projects" className="font-mono text-xs">
+                  {t('home.allProjects')}
+                </Link>
+              }
+            />
+            <SortableList
+              className="stagger mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+              ids={featuredIds}
+              onReorder={(next) => edit?.reorderProjects?.(featuredIds, next)}
+              label={(id) => bySlug.get(id)!.title}
+              renderItem={(id) => <ProjectCard key={id} project={bySlug.get(id)!} among={featuredIds} />}
+            />
+          </section>
+        </>
       )}
 
-      <section className="container-page mt-16 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-        <div className="card p-6">
-          <h2 className="section-title">{t('home.focus')}</h2>
-          <ul className="mt-4 space-y-3">
-            {site.currentFocus.map((f) => (
-              <li key={f} className="flex items-center gap-3">
-                <span className="focus-dot" aria-hidden="true" />
-                {f}
-              </li>
-            ))}
-          </ul>
+      <Divider />
+
+      <section className="container-page grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+        <div>
+          <SectionHead n="02" label={knowhowText.label ?? 'know-how'} title={knowhowText.title} intro={knowhowText.intro} />
+          <div className="mt-8">
+            <p className="section-title">{t('home.focus')}</p>
+            <ul className="mt-4 space-y-3">
+              {site.currentFocus.map((f) => (
+                <li key={f} className="flex items-center gap-3">
+                  <span className="focus-dot" aria-hidden="true" />
+                  {f}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
         <div className="card p-6">
           <div className="flex items-baseline justify-between gap-3">
-            <h2 className="section-title">{t('home.recentKnowhow')}</h2>
+            <p className="section-title">{t('home.recentKnowhow')}</p>
             <Link to="/knowhow" className="font-mono text-xs">
               {t('home.knowledgeBase')}
             </Link>
@@ -176,22 +237,51 @@ export default function Home() {
             ))}
           </div>
         </div>
-        {content.articles.length > 0 && (
-          <div data-side="personal" className="card font-blog p-6 lg:col-span-2">
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 className="section-title">{t('home.latestArticle')}</h2>
-              <Link to="/blog/articles" className="font-mono text-xs">
-                {t('home.allArticles')}
-              </Link>
-            </div>
-            <div className="mt-2 [&_article]:border-b-0 [&_h3]:text-3xl sm:[&_h3]:text-4xl">
-              <ArticleRow article={content.articles[0]} />
-            </div>
-          </div>
-        )}
       </section>
 
+      {content.articles.length > 0 && (
+        <>
+          <Divider />
+          <section className="container-page">
+            <SectionHead
+              n="03"
+              label={nav.get('blog') ?? 'Blog'}
+              title={blogText.title}
+              intro={blogText.intro}
+              action={
+                <Link to="/blog/articles" className="font-mono text-xs">
+                  {t('home.allArticles')}
+                </Link>
+              }
+            />
+            <div data-side="personal" className="card mt-10 p-6">
+              <p className="section-title">{t('home.latestArticle')}</p>
+              <div className="mt-2 [&_article]:border-b-0 [&_h3]:text-3xl sm:[&_h3]:text-4xl">
+                <ArticleRow article={content.articles[0]} />
+              </div>
+            </div>
+          </section>
+        </>
+      )}
+
       <LatestFeed />
+
+      <Divider />
+      <section className="container-page pb-8">
+        <h2 className="max-w-2xl text-4xl leading-[1.08] text-fg sm:text-5xl">{t('home.ctaTitle')}</h2>
+        <div className="mt-8 flex flex-wrap gap-3">
+          {isEnabled('about') ? (
+            <Link to="/about#cv-request" className="btn-primary">
+              {t('cvreq.send')}
+            </Link>
+          ) : null}
+          {isEnabled('contact') ? (
+            <Link to="/contact" className="btn-ghost">
+              {nav.get('contact') ?? 'Contact'}
+            </Link>
+          ) : null}
+        </div>
+      </section>
     </>
   );
 }

@@ -4,8 +4,8 @@ import backgrounds from '../generated/backgrounds.json';
 export type BackgroundName = keyof typeof backgrounds;
 
 /**
- * A section on thin frosted material. The coffee texture itself is now the site-wide wallpaper
- * (GlassNav), so `name` and `position` only remain for the call sites.
+ * A page header straight on the site background (`page`), or a small card. The coffee textures
+ * are no longer used here, so `name` and `position` only remain for the call sites.
  */
 export function Background({
   className = '',
@@ -21,7 +21,7 @@ export function Background({
   children?: ReactNode;
 }) {
   const pane = (
-    <div className={`material-thin overflow-hidden rounded-[28px] ${page ? 'pb-6' : ''} ${className}`}>
+    <div className={`${page ? 'pb-2' : 'material-thin overflow-hidden rounded-[20px]'} ${className}`}>
       <div className="relative">{children}</div>
     </div>
   );

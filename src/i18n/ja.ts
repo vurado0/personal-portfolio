@@ -53,6 +53,7 @@ export const ja: Record<MessageKey, string> = {
   'home.allArticles': 'すべての記事 →',
   'home.latestFeed': 'フィードの最新投稿',
   'home.openFeed': 'フィードを開く →',
+  'home.ctaTitle': '一緒に何かを作りましょう。',
   'home.nowPlaying': '再生中 / 今の気分',
 
   'status.idea': '○ アイデア',

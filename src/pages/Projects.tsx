@@ -20,15 +20,13 @@ export function Projects() {
   return (
     <>
       <Seo title="Projects" description="Projects with stack, role, status and lessons learned." path="/projects" />
-      <header className="container-page pt-6">
-        <div className="material rounded-[28px] p-6 sm:p-8">
-          <div className="flex items-center justify-between gap-3">
-            <p className="section-title">{text.label}</p>
-            <EditButton target={{ kind: 'page', id: 'projects' }} label="page text" />
-          </div>
-          <h1 className="mt-2 text-4xl font-bold tracking-[-0.03em] sm:text-5xl">{text.title}</h1>
-          {text.intro ? <p className="mt-4 max-w-xl whitespace-pre-line text-muted">{text.intro}</p> : null}
+      <header className="container-page pt-10 sm:pt-14">
+        <div className="flex items-center justify-between gap-3">
+          <p className="section-title">{text.label}</p>
+          <EditButton target={{ kind: 'page', id: 'projects' }} label="page text" />
         </div>
+        <h1 className="mt-4 text-4xl leading-[1.04] text-fg sm:text-6xl">{text.title}</h1>
+        {text.intro ? <p className="mt-5 max-w-xl whitespace-pre-line text-lg leading-7 text-muted">{text.intro}</p> : null}
       </header>
       <ProjectCarousel projects={content.projects} />
       <SortableList

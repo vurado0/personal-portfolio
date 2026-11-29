@@ -28,10 +28,10 @@ if (!entryFile) throw new Error('dist-ssr/entry-server.js not found — run `vit
 const { render, headToHtml } = (await import(pathToFileURL(entryFile).href)) as ServerEntry;
 
 const { bundle } = loadContent({ root, includeDrafts: false });
-// Preload the body font (JetBrains Mono, latin 400/700) so text renders in its final font without a swap.
+// Preload the display and body fonts (Syne 400, Space Grotesk 400, latin) so the first paint uses them.
 const fontPreloads = fs
   .readdirSync(path.join(dist, 'assets'))
-  .filter((f) => /^jetbrains-mono-latin-(400|700)-normal-[\w-]+\.woff2$/.test(f))
+  .filter((f) => /^(syne-latin-400|space-grotesk-latin-400)-normal-[\w-]+\.woff2$/.test(f))
   .map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin>`)
   .join('\n    ');
 const template = fs
