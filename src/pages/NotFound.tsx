@@ -9,7 +9,7 @@ export default function NotFound() {
     <>
       <Seo title="Not found" noindex />
       <Background name="coffee-waves" className="min-h-[60vh]" page>
-        <div className="flex min-h-[55vh] flex-col items-start justify-center px-6 py-16 sm:px-10">
+        <div className="flex min-h-[55vh] flex-col items-start justify-center py-16">
           <p className="font-mono text-sm text-muted">
             <span className="text-accent">$</span> cat this-page
           </p>

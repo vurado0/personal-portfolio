@@ -31,7 +31,7 @@ function BlogHeader() {
     `-mb-px border-b-2 px-1 pb-3 text-lg font-bold no-underline hover:no-underline ${isActive ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'}`;
   return (
     <Background name="coffee-waves" position="center 40%" page>
-      <div className="px-6 pt-10 sm:px-10 sm:pt-14">
+      <div className="pt-6 sm:pt-10">
         <div className="grid gap-6 md:grid-cols-[9rem_1fr]">
           <dl className="meta-grid content-start md:grid-cols-[3.5rem_1fr]">
             {(text.meta ?? []).map((m, i) => (

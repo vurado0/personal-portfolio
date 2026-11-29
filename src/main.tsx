@@ -1,13 +1,13 @@
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
-import '@fontsource/jetbrains-mono/400.css';
-import '@fontsource/jetbrains-mono/700.css';
-import '@fontsource/inter-tight/400.css';
-import '@fontsource/inter-tight/700.css';
-import '@fontsource/inter-tight/900.css';
-// Glisse also injects its styles from JS; linking them here means prerendered pages show the glass
-// bars in their final shape before any script runs (no layout shift).
-import 'glisse/styles.css';
+// Syne (display), Space Grotesk (text), IBM Plex Mono (labels): self-hosted, Latin subsets.
+import '@fontsource/syne/400.css';
+import '@fontsource/space-grotesk/400.css';
+import '@fontsource/space-grotesk/500.css';
+import '@fontsource/space-grotesk/600.css';
+import '@fontsource/space-grotesk/700.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
 import './styles/index.css';
 import { App } from './App';
 import { prepareLocale, splitLocalePath } from './i18n';

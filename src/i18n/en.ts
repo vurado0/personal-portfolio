@@ -55,6 +55,7 @@ export const en = {
   'home.allArticles': 'all articles →',
   'home.latestFeed': 'latest from the feed',
   'home.openFeed': 'open feed →',
+  'home.ctaTitle': 'Let’s build something.',
   'home.nowPlaying': 'now playing / current mood',
 
   // cards, meta

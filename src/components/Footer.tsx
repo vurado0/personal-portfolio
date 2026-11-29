@@ -17,10 +17,10 @@ export function Footer() {
   const { pathname } = useLocation();
   useEffect(() => setIsAdmin(adminHint()), [pathname]);
   return (
-    <footer className="relative z-[1] mt-20 pb-28 font-mono text-xs text-muted">
+    <footer className="relative z-[1] mt-24 font-mono text-xs text-muted">
       <div className="container-page">
-        <div className="material-thin space-y-4 rounded-[24px] px-6 py-5">
-          <nav aria-label={t('footer.pages')} className="flex flex-wrap gap-x-5 gap-y-2 border-b border-fg/10 pb-4 font-ui text-sm">
+        <div className="space-y-5 border-t border-fg/[0.08] pb-16 pt-8 sm:pt-10">
+          <nav aria-label={t('footer.pages')} className="flex flex-wrap gap-x-5 gap-y-2 text-[13px]">
             {pages.map((i) => (
               <Link key={i.id} to={i.path} className="text-fg/80 no-underline hover:text-accent">
                 {i.label}

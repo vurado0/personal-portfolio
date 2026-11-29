@@ -11,7 +11,7 @@ export default function Hobbies() {
     <>
       <Seo title="Hobbies" description="What I do when I am not at the keyboard." path="/hobbies" />
       <Background name="latte-swirl" position="center 20%" page>
-        <div className="px-6 pb-6 pt-10 sm:px-10 sm:pt-14">
+        <div className="pb-6 pt-6 sm:pt-10">
           <div className="flex items-start justify-between gap-3">
             <dl className="meta-grid">
               {(text.meta ?? []).map((m, i) => (
